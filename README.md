@@ -1,2 +1,3 @@
 # Ridge-Scramble
-Built Wasm and static assets for the Senior-Scramble app
+
+This repository contains the built Wasm and static assets for the Senior-Scramble app.
