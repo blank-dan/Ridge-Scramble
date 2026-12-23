@@ -2,15 +2,22 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#000000" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+    <meta name="apple-mobile-web-app-title" content="Senior Scramble" />
+    <link rel="manifest" href="./assets/manifest.webmanifest" />
+    <link rel="icon" href="./assets/icon.svg" type="image/svg+xml" />
     <script>
       // Ratzilla's DOM backend fits one column per 10 CSS px. On narrow phones
       // that leaves too few columns for the check-in screen, so lay the page out
       // at least 460 px wide and let the browser scale it down to fit.
-      if (window.innerWidth < 460) {
+      if (Math.min(window.screen.width, window.innerWidth) < 460) {
         document
           .querySelector('meta[name="viewport"]')
-          .setAttribute("content", "width=460");
+          .setAttribute("content", "width=460, viewport-fit=cover");
       }
     </script>
     <title>Senior Scramble</title>
@@ -23,7 +30,7 @@ window.wasmBindings = bindings;
 let wasm;
 try {
 
-    wasm = await init({ module_or_path: '/senior-scramble-208ade5d0c917eda_bg.wasm' });
+    wasm = await init({ module_or_path: '/senior-scramble-189d7208d650cbc7_bg.wasm' });
 } catch (error) {
     dispatchEvent(new CustomEvent("TrunkApplicationStartupFailed", {detail: {error}}));
     throw error;
@@ -56,18 +63,18 @@ dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
         height: 100dvh;
       }
       /* Ratzilla's DOM backend sizes its grid as one cell per 10x20 CSS px.
-         JetBrainsMono cells are 0.6 em wide, so 16.5 px with line-height 1.2
-         gives ~9.9x19.8 px cells, filling the full viewport without clipping. */
+         JetBrainsMono cells are 0.6 em wide, so 16 px gives ~9.6 px cells,
+         and line-height 1 keeps rows strictly under 20 px on every browser. */
       pre {
         margin: 0;
         font-family: "JetBrainsMono Nerd Font Mono", monospace;
         font-weight: 400;
-        font-size: 16.5px;
-        line-height: 1.2;
+        font-size: 16px;
+        line-height: 1;
         color: #9ef59a;
       }
       pre span {
-        line-height: 1.2;
+        line-height: 1;
       }
       #grid:focus {
         outline: none;
@@ -84,6 +91,6 @@ dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
         -webkit-tap-highlight-color: transparent;
       }
     </style>
-  <link rel="modulepreload" href="/senior-scramble-f193065fb599c99d.js" crossorigin="anonymous" integrity="sha384-XT9GWidLXVp4stSpSo1H8rpAT6pCbbO73xVZJx9RSICzitd0nab5OFCXhFavQzuu"><link rel="preload" href="/senior-scramble-208ade5d0c917eda_bg.wasm" crossorigin="anonymous" integrity="sha384-M7my1pfoESYbwqasZBo/duqoWTOWzTn+nPGV/l1c1pJ2JdcO8yuHDtwMB5YCZZ7a" as="fetch" type="application/wasm"></head>
+  <link rel="modulepreload" href="/senior-scramble-f193065fb599c99d.js" crossorigin="anonymous" integrity="sha384-XT9GWidLXVp4stSpSo1H8rpAT6pCbbO73xVZJx9RSICzitd0nab5OFCXhFavQzuu"><link rel="preload" href="/senior-scramble-189d7208d650cbc7_bg.wasm" crossorigin="anonymous" integrity="sha384-wbUmgp41NoEXJd7WOzUWi+Hujq4cOrPowJNp2yIMcYEC8C4olUqdzIYvlt2YsqSE" as="fetch" type="application/wasm"></head>
   <body></body>
 </html>
