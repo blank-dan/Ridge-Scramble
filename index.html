@@ -16,14 +16,14 @@
     <title>Senior Scramble</title>
     
 <script type="module">
-import init, * as bindings from '/senior-scramble-4a46cd5ad477450d.js';
+import init, * as bindings from '/senior-scramble-f193065fb599c99d.js';
 
 window.wasmBindings = bindings;
 
 let wasm;
 try {
 
-    wasm = await init({ module_or_path: '/senior-scramble-d221e3c1cd9be73b_bg.wasm' });
+    wasm = await init({ module_or_path: '/senior-scramble-a2c6099cb3e76b15_bg.wasm' });
 } catch (error) {
     dispatchEvent(new CustomEvent("TrunkApplicationStartupFailed", {detail: {error}}));
     throw error;
@@ -78,11 +78,12 @@ dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
       body,
       #grid {
         touch-action: none;
+        cursor: pointer;
         user-select: none;
         -webkit-user-select: none;
         -webkit-tap-highlight-color: transparent;
       }
     </style>
-  <link rel="modulepreload" href="/senior-scramble-4a46cd5ad477450d.js" crossorigin="anonymous" integrity="sha384-681ahlX6HvfmjOw1uc/nKBkcVlYFbJeyv/w9ssfv88+fVM9wqiwjBdcmrUHd6TR/"><link rel="preload" href="/senior-scramble-d221e3c1cd9be73b_bg.wasm" crossorigin="anonymous" integrity="sha384-zKyvNdvjTrsKCSb/+Oi7yjXt9DxKc9c8GIHqyJmblwIv15WK01I/FnrNZnruN+Ty" as="fetch" type="application/wasm"></head>
+  <link rel="modulepreload" href="/senior-scramble-f193065fb599c99d.js" crossorigin="anonymous" integrity="sha384-XT9GWidLXVp4stSpSo1H8rpAT6pCbbO73xVZJx9RSICzitd0nab5OFCXhFavQzuu"><link rel="preload" href="/senior-scramble-a2c6099cb3e76b15_bg.wasm" crossorigin="anonymous" integrity="sha384-WXFxZi2suxpIG6K7125fdJbd0CHIKFLNAvh+3Dl+wZY5aY12U+zbnRolgqaS8Ujf" as="fetch" type="application/wasm"></head>
   <body></body>
 </html>
