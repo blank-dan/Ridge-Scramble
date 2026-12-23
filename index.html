@@ -14,23 +14,31 @@
       // Ratzilla's DOM backend fits one column per 10 CSS px. On narrow phones
       // that leaves too few columns for the check-in screen, so lay the page out
       // at least 460 px wide and let the browser scale it down to fit.
-      if (Math.min(window.screen.width, window.innerWidth) < 460) {
+      // initial-scale and maximum-scale are pinned to the fit scale so the
+      // browser cannot zoom in further (iOS Safari zooms into form fields
+      // whose text is under 16 px on screen) and leave the page stuck zoomed.
+      var phoneWidth = Math.min(window.screen.width, window.innerWidth);
+      if (phoneWidth < 460) {
+        var scale = (phoneWidth / 460).toFixed(4);
         document
           .querySelector('meta[name="viewport"]')
-          .setAttribute("content", "width=460, viewport-fit=cover");
+          .setAttribute(
+            "content",
+            "width=460, initial-scale=" + scale + ", maximum-scale=" + scale + ", viewport-fit=cover"
+          );
       }
     </script>
     <title>Senior Scramble</title>
     
 <script type="module">
-import init, * as bindings from '/senior-scramble-4623c9734288f85a.js';
+import init, * as bindings from '/senior-scramble-39d0400284c9dae6.js';
 
 window.wasmBindings = bindings;
 
 let wasm;
 try {
 
-    wasm = await init({ module_or_path: '/senior-scramble-3dcab6c9d52f44b3_bg.wasm' });
+    wasm = await init({ module_or_path: '/senior-scramble-ad82d18a5abe44c6_bg.wasm' });
 } catch (error) {
     dispatchEvent(new CustomEvent("TrunkApplicationStartupFailed", {detail: {error}}));
     throw error;
@@ -91,6 +99,6 @@ dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
         -webkit-tap-highlight-color: transparent;
       }
     </style>
-  <link rel="modulepreload" href="/senior-scramble-4623c9734288f85a.js" crossorigin="anonymous" integrity="sha384-9e+hdOwJxnPVGN3w5nH2cDlHVs9gTD4KeP+bHhYdsiGJoTetwQbVFu8ZaYzFlNut"><link rel="preload" href="/senior-scramble-3dcab6c9d52f44b3_bg.wasm" crossorigin="anonymous" integrity="sha384-yiqdvPFRQtBBFfpGzfxjQpeDFijpl+TbKzO9GaXf263eCfPZSk4k6XnDupIn78yT" as="fetch" type="application/wasm"></head>
+  <link rel="modulepreload" href="/senior-scramble-39d0400284c9dae6.js" crossorigin="anonymous" integrity="sha384-o0ibrfY2ed5DnlS2/2uOkuCH8520wzR5VEOGpt77jp9fbIoZqa8gBwINWfcWch3h"><link rel="preload" href="/senior-scramble-ad82d18a5abe44c6_bg.wasm" crossorigin="anonymous" integrity="sha384-fSbjPJmgtRVxhKyuG9CBp4KoQMYcJ6x8P3MXsKT5xTRLlwAtZjV855J3Kv5U3+ie" as="fetch" type="application/wasm"></head>
   <body></body>
 </html>
