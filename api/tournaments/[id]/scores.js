@@ -81,8 +81,16 @@ async function save(request, id) {
 
 export async function PUT(request, context) {
   try {
+    // Vercel's Node runtime does not reliably pass dynamic segments in
+    // `context.params`, so fall back to the request path.
     const params = context && context.params ? await context.params : {};
-    const id = parseId(params.id);
+    let raw = params && typeof params.id === "string" ? params.id : null;
+    if (raw === null) {
+      const segments = new URL(request.url).pathname.split("/").filter(Boolean);
+      const at = segments.lastIndexOf("scores");
+      raw = at > 0 ? decodeURIComponent(segments[at - 1]) : undefined;
+    }
+    const id = parseId(raw);
     if (id === null) return error(400, "invalid tournament id");
     return await save(request, id);
   } catch (err) {
