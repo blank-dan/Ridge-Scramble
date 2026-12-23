@@ -1,6 +1,6 @@
 // Tournament pairing history: GET lists saved pairings newest first,
 // POST saves one. Every save is kept, even for a date that already has one.
-import { error, getDb, json, readJson } from "./_db.js";
+import { error, getDb, json, readJson } from "../_db.js";
 
 function tierToJson(text) {
   return String(text).toLowerCase() === "low" ? "Low" : "Regular";
@@ -57,7 +57,7 @@ function validateTournament(body) {
   return { value: { playedOn, teams } };
 }
 
-async function loadTournaments(c, onlyId = null) {
+export async function loadTournaments(c, onlyId = null) {
   const heads = onlyId === null
     ? await c.execute(
         "SELECT id, played_on, created_at FROM tournaments ORDER BY played_on DESC, id DESC",
@@ -74,12 +74,19 @@ async function loadTournaments(c, onlyId = null) {
             ORDER BY team_number ASC, slot_order ASC`,
       args: [head.id],
     });
+    const scoreRows = await c.execute({
+      sql: "SELECT team_number, score_to_par FROM tournament_team_scores WHERE tournament_id = ?",
+      args: [head.id],
+    });
+    const scores = new Map(
+      scoreRows.rows.map((row) => [Number(row.team_number), Number(row.score_to_par)]),
+    );
     const teams = [];
     for (const row of rows.rows) {
       const number = Number(row.team_number);
       let team = teams[teams.length - 1];
       if (!team || team.number !== number) {
-        team = { number, members: [] };
+        team = { number, members: [], score_to_par: scores.has(number) ? scores.get(number) : null };
         teams.push(team);
       }
       team.members.push({

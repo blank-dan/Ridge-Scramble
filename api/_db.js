@@ -154,6 +154,25 @@ async function runMigrations() {
     await tx.rollback();
     throw err;
   }
+
+  tx = await c.transaction("write");
+  try {
+    if (!(await isApplied(tx, 4))) {
+      await tx.execute(
+        `CREATE TABLE IF NOT EXISTS tournament_team_scores (
+           tournament_id INTEGER NOT NULL REFERENCES tournaments(id) ON DELETE CASCADE,
+           team_number INTEGER NOT NULL,
+           score_to_par INTEGER NOT NULL,
+           PRIMARY KEY (tournament_id, team_number)
+         )`,
+      );
+      await record(tx, 4, "004_tournament_scores");
+    }
+    await tx.commit();
+  } catch (err) {
+    await tx.rollback();
+    throw err;
+  }
 }
 
 /// Returns a migrated client, running migrations once per cold start.

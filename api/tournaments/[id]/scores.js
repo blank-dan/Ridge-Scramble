@@ -1,0 +1,92 @@
+// Saves final team scores (relative to par) for one saved tournament:
+// PUT /api/tournaments/{id}/scores with
+// {"scores": [{"team_number": 1, "score_to_par": -5}, ...]}.
+// A null score_to_par clears that team's score.
+import { error, getDb, json, readJson } from "../../_db.js";
+import { loadTournaments } from "../index.js";
+
+function parseId(value) {
+  if (typeof value !== "string" || !/^\d+$/.test(value)) return null;
+  const id = Number(value);
+  return Number.isSafeInteger(id) ? id : null;
+}
+
+function validateScores(body) {
+  if (!body || typeof body !== "object" || Array.isArray(body) || !Array.isArray(body.scores)) {
+    return { error: "invalid scores JSON" };
+  }
+  const scores = [];
+  for (const entry of body.scores) {
+    if (!entry || typeof entry !== "object" || Array.isArray(entry)) {
+      return { error: "invalid scores JSON" };
+    }
+    const team = entry.team_number;
+    if (typeof team !== "number" || !Number.isSafeInteger(team) || team < 0) {
+      return { error: "invalid team_number" };
+    }
+    let score = null;
+    if (entry.score_to_par !== undefined && entry.score_to_par !== null) {
+      if (typeof entry.score_to_par !== "number" || !Number.isInteger(entry.score_to_par)) {
+        return { error: "score_to_par must be an integer" };
+      }
+      if (entry.score_to_par < -2147483648 || entry.score_to_par > 2147483647) {
+        return { error: "score_to_par out of range" };
+      }
+      score = entry.score_to_par;
+    }
+    scores.push({ team, score });
+  }
+  return { value: scores };
+}
+
+async function save(request, id) {
+  const { value: scores, error: invalid } = validateScores(await readJson(request));
+  if (invalid) return error(400, invalid);
+  const c = await getDb();
+  const exists = await c.execute({ sql: "SELECT 1 FROM tournaments WHERE id = ?", args: [id] });
+  if (exists.rows.length === 0) return error(404, "tournament not found");
+  for (const { team } of scores) {
+    const known = await c.execute({
+      sql: "SELECT 1 FROM tournament_team_members WHERE tournament_id = ? AND team_number = ?",
+      args: [id, team],
+    });
+    if (known.rows.length === 0) return error(400, "unknown team_number");
+  }
+  const tx = await c.transaction("write");
+  try {
+    for (const { team, score } of scores) {
+      if (score === null) {
+        await tx.execute({
+          sql: "DELETE FROM tournament_team_scores WHERE tournament_id = ? AND team_number = ?",
+          args: [id, team],
+        });
+      } else {
+        await tx.execute({
+          sql: `INSERT INTO tournament_team_scores (tournament_id, team_number, score_to_par)
+                VALUES (?, ?, ?)
+                ON CONFLICT(tournament_id, team_number)
+                DO UPDATE SET score_to_par = excluded.score_to_par`,
+          args: [id, team, score],
+        });
+      }
+    }
+    await tx.commit();
+  } catch (err) {
+    await tx.rollback();
+    throw err;
+  }
+  const [record] = await loadTournaments(c, id);
+  return json(record);
+}
+
+export async function PUT(request, context) {
+  try {
+    const params = context && context.params ? await context.params : {};
+    const id = parseId(params.id);
+    if (id === null) return error(400, "invalid tournament id");
+    return await save(request, id);
+  } catch (err) {
+    console.error(err);
+    return error(500, "database error");
+  }
+}
