@@ -23,7 +23,7 @@ window.wasmBindings = bindings;
 let wasm;
 try {
 
-    wasm = await init({ module_or_path: '/senior-scramble-1726976f9be88528_bg.wasm' });
+    wasm = await init({ module_or_path: '/senior-scramble-a5ae9fe56fa72659_bg.wasm' });
 } catch (error) {
     dispatchEvent(new CustomEvent("TrunkApplicationStartupFailed", {detail: {error}}));
     throw error;
@@ -84,6 +84,6 @@ dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
         -webkit-tap-highlight-color: transparent;
       }
     </style>
-  <link rel="modulepreload" href="/senior-scramble-f193065fb599c99d.js" crossorigin="anonymous" integrity="sha384-XT9GWidLXVp4stSpSo1H8rpAT6pCbbO73xVZJx9RSICzitd0nab5OFCXhFavQzuu"><link rel="preload" href="/senior-scramble-1726976f9be88528_bg.wasm" crossorigin="anonymous" integrity="sha384-MUsLyfV/zZ8Qa+qkmqfjei88vCl4l6g8UkJTYjhfvJh5Zq9/bCUfsw0lpoAQx490" as="fetch" type="application/wasm"></head>
+  <link rel="modulepreload" href="/senior-scramble-f193065fb599c99d.js" crossorigin="anonymous" integrity="sha384-XT9GWidLXVp4stSpSo1H8rpAT6pCbbO73xVZJx9RSICzitd0nab5OFCXhFavQzuu"><link rel="preload" href="/senior-scramble-a5ae9fe56fa72659_bg.wasm" crossorigin="anonymous" integrity="sha384-ezHSldRd094dFdB1ES/6TMji46Zwsd+plT37XAOANsZqJCWGms0bZCfI3ugjddGB" as="fetch" type="application/wasm"></head>
   <body></body>
 </html>
