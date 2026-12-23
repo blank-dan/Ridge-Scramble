@@ -98,6 +98,8 @@ async function runMigrations() {
     throw err;
   }
 
+  await c.execute("PRAGMA foreign_keys = ON");
+
   tx = await c.transaction("write");
   try {
     if (!(await isApplied(tx, 2))) {
@@ -112,6 +114,40 @@ async function runMigrations() {
         }
       }
       await record(tx, 2, "002_seed_initial_players");
+    }
+    await tx.commit();
+  } catch (err) {
+    await tx.rollback();
+    throw err;
+  }
+
+  tx = await c.transaction("write");
+  try {
+    if (!(await isApplied(tx, 3))) {
+      await tx.execute(
+        `CREATE TABLE IF NOT EXISTS tournaments (
+           id INTEGER PRIMARY KEY AUTOINCREMENT,
+           played_on TEXT NOT NULL,
+           created_at TEXT NOT NULL
+         )`,
+      );
+      await tx.execute(
+        `CREATE INDEX IF NOT EXISTS idx_tournaments_played_on
+           ON tournaments (played_on DESC, id DESC)`,
+      );
+      await tx.execute(
+        `CREATE TABLE IF NOT EXISTS tournament_team_members (
+           tournament_id INTEGER NOT NULL REFERENCES tournaments(id) ON DELETE CASCADE,
+           team_number INTEGER NOT NULL,
+           slot_order INTEGER NOT NULL,
+           player_id INTEGER REFERENCES players(id) ON DELETE SET NULL,
+           player_name TEXT NOT NULL,
+           handicap_tier TEXT NOT NULL,
+           is_captain INTEGER NOT NULL DEFAULT 0,
+           PRIMARY KEY (tournament_id, team_number, slot_order)
+         )`,
+      );
+      await record(tx, 3, "003_tournament_pairings");
     }
     await tx.commit();
   } catch (err) {
