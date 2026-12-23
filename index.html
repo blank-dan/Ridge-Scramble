@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <script>
       // Ratzilla's DOM backend fits one column per 10 CSS px. On narrow phones
-      // that leaves too few columns for the welcome screen, so lay the page out
+      // that leaves too few columns for the check-in screen, so lay the page out
       // at least 560 px wide and let the browser scale it down to fit.
       if (window.innerWidth < 560) {
         document
@@ -16,14 +16,14 @@
     <title>Senior Scramble</title>
     
 <script type="module">
-import init, * as bindings from '/senior-scramble-78b35c11c8df79f5.js';
+import init, * as bindings from '/senior-scramble-4a46cd5ad477450d.js';
 
 window.wasmBindings = bindings;
 
 let wasm;
 try {
 
-    wasm = await init({ module_or_path: '/senior-scramble-d025511cd790dd2d_bg.wasm' });
+    wasm = await init({ module_or_path: '/senior-scramble-d221e3c1cd9be73b_bg.wasm' });
 } catch (error) {
     dispatchEvent(new CustomEvent("TrunkApplicationStartupFailed", {detail: {error}}));
     throw error;
@@ -72,7 +72,17 @@ dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
       #grid:focus {
         outline: none;
       }
+      /* Let swipes scroll the panes instead of the page, and stop taps from
+         selecting text or triggering double-tap zoom. */
+      html,
+      body,
+      #grid {
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
     </style>
-  <link rel="modulepreload" href="/senior-scramble-78b35c11c8df79f5.js" crossorigin="anonymous" integrity="sha384-Pd3FCATFMSD+bYsx+lvXJ2LPcyt2SNa+MgKkqEcb/533Rh+fgtbOAh8zYOXXBkKS"><link rel="preload" href="/senior-scramble-d025511cd790dd2d_bg.wasm" crossorigin="anonymous" integrity="sha384-QeylI/qgLakVkK7dxSQxW+PHFe/eZaDFeXfyqNaezaIBLN0r0v6ibVD/5uNxYUGK" as="fetch" type="application/wasm"></head>
+  <link rel="modulepreload" href="/senior-scramble-4a46cd5ad477450d.js" crossorigin="anonymous" integrity="sha384-681ahlX6HvfmjOw1uc/nKBkcVlYFbJeyv/w9ssfv88+fVM9wqiwjBdcmrUHd6TR/"><link rel="preload" href="/senior-scramble-d221e3c1cd9be73b_bg.wasm" crossorigin="anonymous" integrity="sha384-zKyvNdvjTrsKCSb/+Oi7yjXt9DxKc9c8GIHqyJmblwIv15WK01I/FnrNZnruN+Ty" as="fetch" type="application/wasm"></head>
   <body></body>
 </html>
