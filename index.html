@@ -31,14 +31,14 @@
     <title>Senior Scramble</title>
     
 <script type="module">
-import init, * as bindings from '/senior-scramble-24804729295c62df.js';
+import init, * as bindings from '/senior-scramble-7224f10e0b42c739.js';
 
 window.wasmBindings = bindings;
 
 let wasm;
 try {
 
-    wasm = await init({ module_or_path: '/senior-scramble-21d2d0b080d2eb33_bg.wasm' });
+    wasm = await init({ module_or_path: '/senior-scramble-0f3d6d59e74cfb75_bg.wasm' });
 } catch (error) {
     dispatchEvent(new CustomEvent("TrunkApplicationStartupFailed", {detail: {error}}));
     throw error;
@@ -87,18 +87,35 @@ dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
       #grid:focus {
         outline: none;
       }
-      /* Let swipes scroll the panes instead of the page, and stop taps from
-         selecting text or triggering double-tap zoom. */
+      /* touch-action is not inherited, so every element inside the grid gets
+         it. `manipulation` disables double-tap-to-zoom while still letting a
+         two-finger pinch zoom back out; swipes on the grid are handled by the
+         app's own touch listeners. */
       html,
       body,
-      #grid {
-        touch-action: none;
+      body * {
+        touch-action: manipulation;
+      }
+      #grid,
+      #grid * {
+        touch-action: manipulation;
         cursor: pointer;
         user-select: none;
         -webkit-user-select: none;
         -webkit-tap-highlight-color: transparent;
       }
     </style>
-  <link rel="modulepreload" href="/senior-scramble-24804729295c62df.js" crossorigin="anonymous" integrity="sha384-3Vtnf2nSQSCIUV0QXUbtHFfBBhha171vbKUakIiEpyycyZIKSPCRWlDBSDW9SWD+"><link rel="preload" href="/senior-scramble-21d2d0b080d2eb33_bg.wasm" crossorigin="anonymous" integrity="sha384-ascuF8PwhqcCoqJJlHxelxj5R41lPnLTJyadKio60LzlFUR+UGcYV59Jnxde2z73" as="fetch" type="application/wasm"></head>
+    <script>
+      // Belt and braces against iOS Safari double-tap-to-zoom. Only the
+      // double-click event is cancelled; single taps and clicks still fire.
+      document.addEventListener(
+        "dblclick",
+        function (event) {
+          event.preventDefault();
+        },
+        { passive: false }
+      );
+    </script>
+  <link rel="modulepreload" href="/senior-scramble-7224f10e0b42c739.js" crossorigin="anonymous" integrity="sha384-AKabKuVpyk74dfzl5lTwEwQr9dR8U9ZZBbpP1h2ZfO6xXX4JTRRJod5vsi8i9+dJ"><link rel="preload" href="/senior-scramble-0f3d6d59e74cfb75_bg.wasm" crossorigin="anonymous" integrity="sha384-uvliIsmaSYK+s6J7nlghoHFFdHsm4yr2WENaiKWs3QxNzUxCK669sF+1nDMgn9R+" as="fetch" type="application/wasm"></head>
   <body></body>
 </html>

@@ -34,7 +34,25 @@ function validateScores(body) {
       }
       score = entry.score_to_par;
     }
-    scores.push({ team, score });
+    let payoutCents = null;
+    let payoutKind = null;
+    const hasCents = entry.payout_cents !== undefined && entry.payout_cents !== null;
+    const hasKind = entry.payout_kind !== undefined && entry.payout_kind !== null;
+    if (hasCents !== hasKind) {
+      return { error: "payout_cents and payout_kind must be set together" };
+    }
+    if (hasCents) {
+      if (typeof entry.payout_cents !== "number" || !Number.isInteger(entry.payout_cents) || entry.payout_cents < 0 || entry.payout_cents > 4294967295) {
+        return { error: "payout_cents must be a non-negative integer" };
+      }
+      if (entry.payout_kind !== "win" && entry.payout_kind !== "refund") {
+        return { error: "payout_kind must be win or refund" };
+      }
+      if (score === null) return { error: "a payout requires a score" };
+      payoutCents = entry.payout_cents;
+      payoutKind = entry.payout_kind;
+    }
+    scores.push({ team, score, payoutCents, payoutKind });
   }
   const picks = {};
   for (const field of ["winner_team_number", "second_place_team_number"]) {
@@ -56,6 +74,12 @@ async function save(request, id) {
   const c = await getDb();
   const exists = await c.execute({ sql: "SELECT 1 FROM tournaments WHERE id = ?", args: [id] });
   if (exists.rows.length === 0) return error(404, "tournament not found");
+  const newest = await c.execute(
+    "SELECT id FROM tournaments ORDER BY played_on DESC, id DESC LIMIT 1",
+  );
+  if (newest.rows.length === 0 || Number(newest.rows[0].id) !== id) {
+    return error(409, "only the most recent tournament can be edited");
+  }
   for (const { team } of scores) {
     const known = await c.execute({
       sql: "SELECT 1 FROM tournament_team_members WHERE tournament_id = ? AND team_number = ?",
@@ -87,7 +111,7 @@ async function save(request, id) {
       sql: "UPDATE tournaments SET winner_team_number = ?, second_place_team_number = ? WHERE id = ?",
       args: [picks.winner_team_number, picks.second_place_team_number, id],
     });
-    for (const { team, score } of scores) {
+    for (const { team, score, payoutCents, payoutKind } of scores) {
       if (score === null) {
         await tx.execute({
           sql: "DELETE FROM tournament_team_scores WHERE tournament_id = ? AND team_number = ?",
@@ -95,11 +119,14 @@ async function save(request, id) {
         });
       } else {
         await tx.execute({
-          sql: `INSERT INTO tournament_team_scores (tournament_id, team_number, score_to_par)
-                VALUES (?, ?, ?)
+          sql: `INSERT INTO tournament_team_scores
+                  (tournament_id, team_number, score_to_par, payout_cents, payout_kind)
+                VALUES (?, ?, ?, ?, ?)
                 ON CONFLICT(tournament_id, team_number)
-                DO UPDATE SET score_to_par = excluded.score_to_par`,
-          args: [id, team, score],
+                DO UPDATE SET score_to_par = excluded.score_to_par,
+                              payout_cents = excluded.payout_cents,
+                              payout_kind = excluded.payout_kind`,
+          args: [id, team, score, payoutCents, payoutKind],
         });
       }
     }

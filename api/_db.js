@@ -192,6 +192,25 @@ async function runMigrations() {
     await tx.rollback();
     throw err;
   }
+
+  tx = await c.transaction("write");
+  try {
+    if (!(await isApplied(tx, 6))) {
+      const info = await tx.execute("SELECT name FROM pragma_table_info('tournament_team_scores')");
+      const columns = info.rows.map((row) => String(row.name));
+      if (!columns.includes("payout_cents")) {
+        await tx.execute("ALTER TABLE tournament_team_scores ADD COLUMN payout_cents INTEGER");
+      }
+      if (!columns.includes("payout_kind")) {
+        await tx.execute("ALTER TABLE tournament_team_scores ADD COLUMN payout_kind TEXT");
+      }
+      await record(tx, 6, "006_tournament_payouts");
+    }
+    await tx.commit();
+  } catch (err) {
+    await tx.rollback();
+    throw err;
+  }
 }
 
 /// Returns a migrated client, running migrations once per cold start.

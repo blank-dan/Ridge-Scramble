@@ -75,18 +75,27 @@ export async function loadTournaments(c, onlyId = null) {
       args: [head.id],
     });
     const scoreRows = await c.execute({
-      sql: "SELECT team_number, score_to_par FROM tournament_team_scores WHERE tournament_id = ?",
+      sql: "SELECT team_number, score_to_par, payout_cents, payout_kind FROM tournament_team_scores WHERE tournament_id = ?",
       args: [head.id],
     });
     const scores = new Map(
       scoreRows.rows.map((row) => [Number(row.team_number), Number(row.score_to_par)]),
+    );
+    const payouts = new Map(
+      scoreRows.rows.map((row) => {
+        const cents = row.payout_cents === null || row.payout_cents === undefined ? null : Number(row.payout_cents);
+        const kind = row.payout_kind === "win" || row.payout_kind === "refund" ? row.payout_kind : null;
+        return [Number(row.team_number), cents !== null && kind !== null ? { cents, kind } : null];
+      }),
     );
     const teams = [];
     for (const row of rows.rows) {
       const number = Number(row.team_number);
       let team = teams[teams.length - 1];
       if (!team || team.number !== number) {
-        team = { number, members: [], score_to_par: scores.has(number) ? scores.get(number) : null };
+        team = { number, members: [], score_to_par: scores.has(number) ? scores.get(number) : null,
+          payout_cents: payouts.get(number)?.cents ?? null,
+          payout_kind: payouts.get(number)?.kind ?? null };
         teams.push(team);
       }
       team.members.push({
