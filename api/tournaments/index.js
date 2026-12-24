@@ -60,10 +60,10 @@ function validateTournament(body) {
 export async function loadTournaments(c, onlyId = null) {
   const heads = onlyId === null
     ? await c.execute(
-        "SELECT id, played_on, created_at FROM tournaments ORDER BY played_on DESC, id DESC",
+        "SELECT id, played_on, created_at, winner_team_number, second_place_team_number FROM tournaments ORDER BY played_on DESC, id DESC",
       )
     : await c.execute({
-        sql: "SELECT id, played_on, created_at FROM tournaments WHERE id = ?",
+        sql: "SELECT id, played_on, created_at, winner_team_number, second_place_team_number FROM tournaments WHERE id = ?",
         args: [onlyId],
       });
   const records = [];
@@ -101,6 +101,14 @@ export async function loadTournaments(c, onlyId = null) {
       played_on: String(head.played_on),
       created_at: String(head.created_at),
       teams,
+      winner_team_number:
+        head.winner_team_number === null || head.winner_team_number === undefined
+          ? null
+          : Number(head.winner_team_number),
+      second_place_team_number:
+        head.second_place_team_number === null || head.second_place_team_number === undefined
+          ? null
+          : Number(head.second_place_team_number),
     });
   }
   return records;

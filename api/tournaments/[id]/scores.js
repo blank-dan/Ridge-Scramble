@@ -36,11 +36,22 @@ function validateScores(body) {
     }
     scores.push({ team, score });
   }
-  return { value: scores };
+  const picks = {};
+  for (const field of ["winner_team_number", "second_place_team_number"]) {
+    const value = body[field];
+    if (value === undefined || value === null) {
+      picks[field] = null;
+    } else if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 0) {
+      return { error: `${field} must be a team number` };
+    } else {
+      picks[field] = value;
+    }
+  }
+  return { value: scores, picks };
 }
 
 async function save(request, id) {
-  const { value: scores, error: invalid } = validateScores(await readJson(request));
+  const { value: scores, picks, error: invalid } = validateScores(await readJson(request));
   if (invalid) return error(400, invalid);
   const c = await getDb();
   const exists = await c.execute({ sql: "SELECT 1 FROM tournaments WHERE id = ?", args: [id] });
@@ -52,8 +63,30 @@ async function save(request, id) {
     });
     if (known.rows.length === 0) return error(400, "unknown team_number");
   }
+  for (const [field, message] of [
+    ["winner_team_number", "unknown winner_team_number"],
+    ["second_place_team_number", "unknown second_place_team_number"],
+  ]) {
+    if (picks[field] !== null) {
+      const known = await c.execute({
+        sql: "SELECT 1 FROM tournament_team_members WHERE tournament_id = ? AND team_number = ?",
+        args: [id, picks[field]],
+      });
+      if (known.rows.length === 0) return error(400, message);
+    }
+  }
+  if (
+    picks.winner_team_number !== null &&
+    picks.winner_team_number === picks.second_place_team_number
+  ) {
+    return error(400, "second_place_team_number must differ from winner_team_number");
+  }
   const tx = await c.transaction("write");
   try {
+    await tx.execute({
+      sql: "UPDATE tournaments SET winner_team_number = ?, second_place_team_number = ? WHERE id = ?",
+      args: [picks.winner_team_number, picks.second_place_team_number, id],
+    });
     for (const { team, score } of scores) {
       if (score === null) {
         await tx.execute({
